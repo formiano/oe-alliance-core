@@ -30,6 +30,7 @@ RRECOMMENDS:${PN} = "\
     openssl-old \
     make \
     ${@bb.utils.contains_any('TARGET_ARCH', 'arm aarch64', 'sysbench', '', d)} \
+    ${@bb.utils.contains_any('DEFAULTTUNE', 'cortexa15hf-neon-vfpv4 aarch64', 'enigma2-plugin-extensions-telerising', '', d)} \
     enigma2-plugin-extensions-enhancedmoviecenter \
     enigma2-plugin-extensions-bmediacenter \
     enigma2-plugin-settings-defaultsat \
@@ -92,6 +93,7 @@ RRECOMMENDS:${PN} = "\
     enigma2-plugin-extensions-epgexport \
     enigma2-plugin-extensions-esame \
     enigma2-plugin-extensions-partnerbox \
+    enigma2-plugin-extensions-netatmo \
     enigma2-plugin-systemplugins-aspectratioswitch \
     enigma2-plugin-systemplugins-automaticcleanup \
     enigma2-plugin-systemplugins-automatictimerlistcleanup \

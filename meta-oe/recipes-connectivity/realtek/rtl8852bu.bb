@@ -6,14 +6,24 @@ LIC_FILES_CHKSUM = "file://LICENSE;md5=b1918d7d89f091725a3188ff95f7c72b"
 
 inherit module
 
+PR = "r1"
+
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 SRCREV = "${AUTOREV}"
 # Use short destsuffix - the driver has ~370 object files whose absolute paths
 # overflow ARG_MAX during kbuild linking on machines with long MACHINE names.
-SRC_URI = "git://github.com/atvcaptain/rtl8852bu-wpa3.git;protocol=https;branch=main;destsuffix=s"
+SRC_URI = "git://github.com/oe-alliance-drivers/rtl8852bu.git;protocol=https;branch=master;destsuffix=s"
+# The default unpack directory "sources" costs six more characters on every
+# object path, and this driver has several hundred of them.
+UNPACKDIR = "${WORKDIR}/u"
 
 S = "${UNPACKDIR}/s"
+
+# kbuild links every object in one shell command, and an absolute M puts the
+# full work path in front of each of them. Relative keeps that command short
+# enough on machines whose name makes the path long.
+EXTRA_OEMAKE:append = " M=${@os.path.relpath(d.getVar('S'), d.getVar('STAGING_KERNEL_DIR'))}"
 
 require kcflags.inc
 

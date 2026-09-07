@@ -25,6 +25,7 @@ RDEPENDS:${PN} = "\
     rtmpdump \
     unrar \
     python3-beautifulsoup4 \
+    dnscrypt-proxy \
     ${@bb.utils.contains("MACHINE_FEATURES", "smallflash", "", "${OPENDROID_EXTENDED}", d)} \
     "
 

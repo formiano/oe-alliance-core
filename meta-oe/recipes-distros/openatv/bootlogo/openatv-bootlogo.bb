@@ -56,7 +56,6 @@ SRC_URI:append:7210s = " file://lcdsplash220.bin file://7100s/lcdwaitkey220.bin 
 SRC_URI:append:7105s = " file://lcdsplash220.bin file://7100s/lcdwaitkey220.bin file://7100s/lcdwarning220.bin file://7100s/lcdcomplete220.bin"
 SRC_URI:append:7215s = " file://lcdsplash220.bin file://7100s/lcdwaitkey220.bin file://7100s/lcdwarning220.bin file://7100s/lcdcomplete220.bin"
 SRC_URI:append:8100s = " file://7100s/lcdwarning220.bin"
-SRC_URI:append:hzero = " file://logo.img"
 SRC_URI:append:h8 = " file://logo.img"
 SRC_URI:append:h8se = " file://logo.img"
 SRC_URI:append:h9 = " file://logo.img"
@@ -211,6 +210,10 @@ do_deploy() {
     if [ -e logo.img ]; then
         install -m 0644 logo.img ${DEPLOYDIR}/logo-${DISTRO_NAME}.img
     fi
+}
+
+do_deploy:append:gtxcombo() {
+    install -m 0644 ${S}/splash1280.jpg ${DEPLOYDIR}/${BOOTLOGO_FILENAME}
 }
 
 addtask deploy before do_package after do_install

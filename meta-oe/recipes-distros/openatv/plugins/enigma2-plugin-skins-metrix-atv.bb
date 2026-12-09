@@ -2,7 +2,6 @@ SUMMARY = "Enigma2 Skin Metrix HD"
 MAINTAINER = "https://opena.tv"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 require conf/python/python3-compileall.inc
@@ -14,7 +13,6 @@ RDEPENDS:${PN} = "enigma2-tools-weatherinfo ${@bb.utils.contains_any("FLASHSIZE"
 SRCREV = "${AUTOREV}"
 PV = "${DISTRO_VERSION}+git"
 PKGV = "${DISTRO_VERSION}+git${GITPKGV}"
-VER = "${DISTRO_VERSION}"
 PR = "r1"
 
 METRIX_URI ?= "git://github.com/openatv/MetrixHD.git;branch=8.0;protocol=https"

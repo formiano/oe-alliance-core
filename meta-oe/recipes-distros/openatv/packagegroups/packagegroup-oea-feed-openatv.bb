@@ -7,7 +7,7 @@ ALLOW_EMPTY:${PN} = "1"
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
 PV = "${IMAGE_VERSION}"
-PR = "r0"
+PR = "r2"
 
 inherit packagegroup
 
@@ -21,6 +21,7 @@ RRECOMMENDS:${PN} = "\
     crontab-clearmen \
     enigma2-display-skins \
     openatv-skinparts \
+    openatv-spinner \
     enigma2-skins \
     enigma2-plugin-systemplugins-crossepg \
     curlftpfs-ng \
@@ -34,6 +35,7 @@ RRECOMMENDS:${PN} = "\
     enigma2-plugin-extensions-enhancedmoviecenter \
     enigma2-plugin-extensions-bmediacenter \
     enigma2-plugin-settings-defaultsat \
+    enigma2-plugin-extensions-dvbimanager \
     enigma2-plugin-extensions-specialjump \
     enigma2-plugin-extensions-gbipboxclient \
     enigma2-plugin-extensions-blurayplayer \
@@ -49,6 +51,7 @@ RRECOMMENDS:${PN} = "\
     enigma2-plugin-skins-blue-line-oe-4atv \
     enigma2-plugin-skins-blueaccents-fhd-4atv \
     enigma2-plugin-skins-pli-hd-fullnight-4atv \
+    enigma2-plugin-skins-plifullnightwqhd-stein17-mod \
     enigma2-plugin-skins-gradient-fhd-4atv \
     enigma2-plugin-skins-steampunk \
     enigma2-plugin-skins-iflatfhd \
@@ -69,10 +72,12 @@ RRECOMMENDS:${PN} = "\
     enigma2-plugin-extensions-ardmediathek \
     enigma2-plugin-extensions-autotimer \
     enigma2-plugin-extensions-birthdayreminder \
+    enigma2-plugin-extensions-e2mdb \
     enigma2-plugin-extensions-epgrefresh \
     enigma2-plugin-extensions-epgsearch \
     enigma2-plugin-extensions-fritzcall \
     enigma2-plugin-extensions-imdb \
+    enigma2-plugin-extensions-jukebox \
     enigma2-plugin-extensions-netzkino \
     enigma2-plugin-extensions-schiffe \
     enigma2-plugin-extensions-shoutcast \
@@ -100,6 +105,7 @@ RRECOMMENDS:${PN} = "\
     enigma2-plugin-systemplugins-automatictimerlistcleanup \
     enigma2-plugin-systemplugins-autoresolution \
     enigma2-plugin-systemplugins-mphelp \
+    enigma2-plugin-systemplugins-remotesupport \
     enigma2-plugin-systemplugins-toolkit \
     enigma2-plugin-extensions-moviecut \
     enigma2-plugin-extensions-fstabeditor \
@@ -146,8 +152,10 @@ RRECOMMENDS:${PN} = "\
     enigma2-plugin-skins-army-moodblue-hd \
     enigma2-plugin-skins-kravenhd \
     enigma2-plugin-skins-pli-hd-fullnight \
+    packagegroup-oea-network-ssh \
     ${@bb.utils.contains("MACHINE_FEATURES", "smallflash", "packagegroup-oea-smallflash-openatv", "", d)} \
     ${@bb.utils.contains("MACHINE_FEATURES", "dreamboxv2", "enigma2-plugin-extensions-dbackup", "", d)} \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'retrogaming', ' enigma2-plugin-extensions-retrogaming', '', d)} \
     "
 
 RRECOMMENDS:${PN}:append:gb800solo = " enigma2-plugin-extensions-gbipboxclient"

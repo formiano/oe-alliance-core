@@ -6,7 +6,7 @@ MODULE = "linux-3.14.28"
 
 COMPATIBLE_MACHINE = "^(vusolo4k|vuultimo4k|vuuno4k)$"
 
-MACHINE_KERNEL_PR = "r6"
+MACHINE_KERNEL_PR = "r10"
 
 RPROVIDES:${KERNEL_PACKAGE_NAME}-image += "kernel-${KERNEL_IMAGETYPE}"
 
@@ -46,6 +46,7 @@ SRC_URI += "https://source.mynonpublic.com/vuplus/release/kernel/${KERNELSRC};na
     ${KERNEL_PATCH_MISC_FIX_LINKER} \
     ${KERNEL_PATCH_BINUTILS241_V1} \
     ${KERNEL_PATCH_WIFI_EXTAUTH_314} \
+    ${KERNEL_PATCH_WIFI_RT2800_MFP_314} \
     "
 
 export KCFLAGS = " -std=gnu17 \
@@ -66,6 +67,7 @@ export KCFLAGS = " -std=gnu17 \
 SRC_URI:append:vuuno4k = " file://linux_prevent_usb_dma_from_bmem.patch"
 SRC_URI:append:vusolo4k = " file://linux_rpmb_not_alloc.patch file://fix_mmc_3.14.28-1.10.patch"
 SRC_URI:append:vuultimo4k = " file://bcmsysport_3.14.28-1.12.patch file://linux_prevent_usb_dma_from_bmem.patch"
+SRC_URI:append = " file://linux_keep_bolt_splash.patch"
 
 SRC_URI:append = "${@bb.utils.contains("MACHINE_FEATURES", "dvbproxy", " file://linux_dvb_adapter.patch;striplevel=1", "", d)}"
 

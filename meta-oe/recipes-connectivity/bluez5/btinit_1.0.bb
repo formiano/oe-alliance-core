@@ -1,14 +1,13 @@
 SUMMARY = "Init script for Bluetooth Manager"
 SECTION = "base"
 PRIORITY = "optional"
-LICENSE = "LicenseRef-proprietary"
 require conf/license/license-gplv2.inc
 
 inherit update-rc.d
 INITSCRIPT_NAME = "BTInit.sh"
 INITSCRIPT_PARAMS = "start 85 2 3 4 5 . stop 15 0 6 1 ."
 
-PR = "r6"
+PR = "r7"
 
 SRC_URI  = "file://${INITSCRIPT_NAME}"
 

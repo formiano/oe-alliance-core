@@ -2,7 +2,6 @@ SUMMARY = "dBackup Plugin direct backup and Flashing"
 MAINTAINER = "gutemine <gutemine@oozoon.de>"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 
@@ -12,7 +11,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "2.8+git${SRCPV}"
 PKGV = "2.8+git${GITPKGV}"
-VER = "2.8"
 PR = "r0"
 
 SRC_URI = "git://github.com/openatv/enigma2-plugin-extensions-dbackup.git;branch=python3;protocol=https"

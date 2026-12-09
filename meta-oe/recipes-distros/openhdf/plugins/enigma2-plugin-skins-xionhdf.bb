@@ -3,7 +3,6 @@ SUMMARY = "HDFreaks.cc XionHDF"
 MAINTAINER = "HDFreaks"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 require conf/python/python3-compileall.inc
@@ -12,7 +11,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "1.0+git"
 PKGV = "1.0+git${GITPKGV}"
-VER = "1.0"
 PR = "r7"
 
 SRC_URI = "git://github.com/openhdf/XionHDF.git;branch=python3;protocol=https"

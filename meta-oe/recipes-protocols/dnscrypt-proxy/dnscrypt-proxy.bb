@@ -3,10 +3,9 @@ HOMEPAGE = "https://github.com/DNSCrypt/dnscrypt-proxy"
 LICENSE = "ISC"
 LIC_FILES_CHKSUM = "file://${UNPACKDIR}/${GO_SRCURI_DESTSUFFIX}/LICENSE;md5=ea9f5f8d90c27d6576d8aa0f8314706f"
 
-SRCREV = "${AUTOREV}"
+SRCREV = "701960906026982144ad89ccdd665b61da29464d"
 PV = "git"
 PKGV = "${GITPKGVTAG}"
-PR = "r1"
 
 SRC_URI = "\
     git://${GO_IMPORT}.git;protocol=https;branch=master;destsuffix=${GO_SRCURI_DESTSUFFIX}  \
@@ -26,6 +25,11 @@ INITSCRIPT_NAME = "dnscrypt-proxy"
 INITSCRIPT_PARAMS = "defaults 20"
 
 RDEPENDS:${PN} += "ca-certificates"
+
+# Upstream pins a patch release of Go in go.mod, which oe-core trails behind.
+do_configure:prepend() {
+    sed -i -E 's/^go ([0-9]+\.[0-9]+)\.[0-9]+$/go \1/' ${UNPACKDIR}/${GO_SRCURI_DESTSUFFIX}/go.mod
+}
 
 do_compile() {
     cd ${UNPACKDIR}/${GO_SRCURI_DESTSUFFIX}

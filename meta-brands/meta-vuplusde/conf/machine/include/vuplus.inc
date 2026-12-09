@@ -16,6 +16,7 @@ MULTIBOOT_STARTUP_DEFAULT ?= "STARTUP_1"
 
 MACHINE_ESSENTIAL_EXTRA_RDEPENDS += " \
     vuplus-platform-util-${MACHINE} \
+    enigma2-plugin-systemplugins-remotecontrolcode \
     "
 
 DVBPROVIDER = "kernel"
@@ -105,6 +106,9 @@ IMAGE_CMD:tar:prepend = "\
     rm -f ${DEPLOY_DIR_IMAGE}/.manifest; \
     rm -Rf vuplus; \
 "
+
+# IMAGE_CMD:tar copies ${MACHINE}_*.bin out of deploy, so make sure they are deployed first
+do_image_tar[depends] += "vuplus-initrd-cfe-${MACHINE}:do_deploy"
 
 # Add "MACHINEBUILD" override for recipes
 MACHINEOVERRIDES =. "${@['', '${MACHINEBUILD}:']['${MACHINEBUILD}' != '']}"

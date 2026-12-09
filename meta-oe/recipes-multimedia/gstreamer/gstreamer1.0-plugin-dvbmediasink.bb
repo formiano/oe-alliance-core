@@ -8,8 +8,22 @@ LIC_FILES_CHKSUM = "file://COPYING;md5=7fbc338309ac38fefcd64b04bb903e34"
 DEPENDS = "glib-2.0-native gstreamer1.0 gstreamer1.0-plugins-base libdca"
 
 GSTVERSION = "1.0"
+PR = "r1"
 
-SRC_URI = "git://github.com/christophecvr/gstreamer1.0-plugin-multibox-dvbmediasink;branch=openatv-dev;protocol=https"
+SRC_URI = "git://github.com/oe-alliance/gstreamer1.0-plugin-dvbmediasink;branch=openatv-dev;protocol=https"
+
+# Add AVC3 & multiple sps, fix dts core frames and driver playback issues.
+DVBMEDIASINK_PATCHES = " \
+    file://0002-dvbvideosink-h264-avc3-multiple-sps.patch \
+    file://0003-dvbaudiosink-vuplus-pad-dts-core-frames.patch \
+    file://0004-dvbaudiosink-dts-driver-fixes.patch \
+    file://0005-dvbaudiosink-ddplus-switch-keep-decoder.patch \
+"
+SRC_URI:append:openbh = " ${DVBMEDIASINK_PATCHES}"
+SRC_URI:append:openvix = " ${DVBMEDIASINK_PATCHES}"
+
+PR:append:openbh = ".6"
+PR:append:openvix = ".6"
 
 inherit gitpkgv
 

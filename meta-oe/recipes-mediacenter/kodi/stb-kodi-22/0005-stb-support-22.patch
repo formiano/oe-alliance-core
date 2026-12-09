@@ -5385,6 +5385,7 @@ index 0000000000..3eb1f9b42a
 + *  <http://www.gnu.org/licenses/>.
 + *
 + */
++#include "EGLNativeType.h"
 +#include "system.h"
 +
 +#if defined(TARGET_DREAMBOX)
@@ -5401,7 +5402,6 @@ index 0000000000..3eb1f9b42a
 +#endif
 +
 +#ifdef HAS_EGL
-+#include "EGLNativeType.h"
 +#include "utils/log.h"
 +#include <assert.h>
 +#if defined(HAS_IMXVPU)

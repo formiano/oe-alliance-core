@@ -20,4 +20,7 @@ do_install:prepend() {
     install -m 755 ${UNPACKDIR}/modprobe ${D}${datadir}/opkg/intercept/
 }
 
-PR = "r11"
+SRC_URI:append:openatv:class-target = " file://0009-protect-picon-storage.patch"
+SRC_URI:append:class-native = " file://0010-opkg-keep-solver-job-name-stable.patch"
+
+PR = "r14"

@@ -2,7 +2,6 @@ SUMMARY = "Poster-for-PLi-HD-FullNight - Mod by stein17"
 MAINTAINER = "stein17"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 
@@ -10,7 +9,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "5.2.1"
 PKGV = "5.2.1"
-VER = "5.2.1"
 PR = "r0"
 
 SRC_URI = "git://github.com/stein17/Skins-for-openATV.git;branch=python3;protocol=https"

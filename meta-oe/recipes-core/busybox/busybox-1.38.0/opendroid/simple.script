@@ -4,6 +4,10 @@
 [ -z "$1" ] && echo "Error: should be called from udhcpc" && exit 1
 
 IFACE="$interface"
+STATE="$1"
+
+[ -n "$broadcast" ] && BROADCAST="brd $broadcast" || BROADCAST=""
+
 
 # ---- Common Enigma2 resolv.conf merge (POSIX sh, BusyBox-friendly) ----
 
@@ -97,11 +101,7 @@ write_source_file() {
 	[ -n "$domain" ] && printf 'domain %s\n' "$domain" >> "$tmp"
 	for n in $ns_list; do
 		is_invalid_ns "$n" && continue
-		case "$n" in
-			fe80*%*) printf 'nameserver %s\n' "$n" >> "$tmp" ;;
-			fe80*)   printf 'nameserver %s%%%s\n' "$n" "$IFACE" >> "$tmp" ;;
-			*)       [ -n "$n" ] && printf 'nameserver %s\n' "$n" >> "$tmp" ;;
-		esac
+		[ -n "$n" ] && printf 'nameserver %s\n' "$n" >> "$tmp"
 	done
 
 	mv -f "$tmp" "$path" 2>/dev/null || { rm -f "$tmp" 2>/dev/null || true; return 1; }
@@ -242,13 +242,17 @@ merge_resolv() {
 	return 0
 }
 
-[ -n "$broadcast" ] && BROADCAST="broadcast $broadcast"
-[ -n "$subnet" ] && NETMASK="netmask $subnet"
 
 SRC_FILE="${STATE_DIR}/10-${IFACE}-v4.conf"
 
 write_v4_source_and_merge() {
-	write_source_file "$SRC_FILE" "$domain" "$dns" || true
+	# If override file exists, don't write DHCP nameservers into the v4 source
+	NS_LIST=""
+	if ! override_nameservers_present; then
+		NS_LIST="$dns"
+	fi
+
+	write_source_file "$SRC_FILE" "$domain" "$NS_LIST" || true
 	merge_resolv
 }
 
@@ -257,8 +261,10 @@ remove_v4_source_and_merge() {
 	merge_resolv
 }
 
-case "$1" in
+case "$STATE" in
 	deconfig)
+		ip -4 addr flush dev "$IFACE" scope global 2>/dev/null || true
+		ip link set dev "$IFACE" up 2>/dev/null || true
 		if acquire_lock_or_skip; then
 			trap 'release_lock' EXIT INT TERM
 			remove_v4_source_and_merge
@@ -267,23 +273,22 @@ case "$1" in
 		else
 			log "merge_resolv: lock busy, skip"
 		fi
-                ip addr flush dev $interface scope global
-                ip link set dev $interface up
 		;;
-
 	renew|bound)
-		if [ -z "$BROADCAST" ]; then
-			BROADCAST="broadcast +"
+		if ip -4 addr replace "$ip/$mask" dev "$IFACE" $BROADCAST 2>/dev/null; then :; else
+			ip -4 addr flush dev "$IFACE" scope global 2>/dev/null || true
+			[ -z "$BROADCAST" ] && BROADCAST="brd +"
+			ip -4 addr add "$ip/$mask" dev "$IFACE" $BROADCAST 2>/dev/null || true
 		fi
-                ip addr add dev $interface local $ip/$mask $BROADCAST
-		if [ -n "$router" ] ; then
-                        while ip route del default 2>/dev/null ; do
-                               :
-                        done
+
+		if [ -n "$router" ]; then
+			for _n in 1 2 3 4 5; do
+				ip route del default dev "$IFACE" 2>/dev/null || break
+			done
 			metric=0
-			for i in $router ; do
-                                ip route add default via $i metric $metric
-                                metric=$(($metric + 1))
+			for gw in $router; do
+				ip route replace default via "$gw" dev "$IFACE" metric "$metric" 2>/dev/null || 					ip route add default via "$gw" dev "$IFACE" metric "$metric" 2>/dev/null || true
+				metric=$((metric + 1))
 			done
 		fi
 

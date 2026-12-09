@@ -27,7 +27,7 @@ DEPENDS += " \
             meson-native \
             ninja-native \
             nasm-native \
-            swig-native \
+            kodi-swig-native \
             unzip-native \
             nasm-native \
             zip-native \
@@ -77,33 +77,25 @@ DEPENDS += " \
             ${@'libvupl' if d.getVar('VUPLUS_MIPSEL_STB') == '1' else ''} \
           "
 inherit gitpkgv
-# 22.0 Piers Beta 1, current upstream master HEAD (2026-09-02)
-SRCREV = "2c7ed4e159af2c44574d315396522cea8dcd8715"
+# 22.0 Piers RC 2 release branch, including post-RC2 fixes.
+SRCREV = "04f6b7b0088651ca6d7127532467e8e74c4c7a13"
 
 # 'patch' doesn't support binary diffs
 PATCHTOOL = "git"
 
-PR = "r111"
+PR = "r132"
 
 PV = "22.0+gitr"
-# Keep package upgrades monotonic when the pinned master revision advances.
+# Piers has fewer commits than the previous master pin; keep upgrades monotonic.
+PE = "1"
+# Keep package upgrades monotonic when the pinned Piers revision advances.
 # gitpkgv expands this to the commit count plus abbreviated source revision.
 PKGV = "22.0+git${GITPKGV}"
-PV_groovy = "4.0.27"
-PV_commons-lang3 = "3.20.0"
-PV_commons-text = "1.15.0"
-
-SRC_URI[groovy.sha256sum] = "bc917c8bb01b2832f124a7bd63a3c72ba5e83ef7f056650dfd9a2f7944960685"
-SRC_URI[commons-lang.sha256sum] = "a77875dbc8b7b687e49d914cf00cf7237a548f4163c2a64565b3da999d8b024f"
-SRC_URI[commons-text.sha256sum] = "af36d019def06a31b4d5accf60b13c4de817ec8569af1ffb410eb5ab16b39721"
 SRC_URI[libdvdcss.sha256sum] = "f204a9d8ac8a8414095d556373e5af9b95bb7cc72bf1467d936a48c961e8c474"
 SRC_URI[libdvdread.sha256sum] = "b69f74d9ceea1ed173b579deba99f669c2cb42f3fd06d7d23b33ff222aa63763"
 SRC_URI[libdvdnav.sha256sum] = "1363cdfaf6e92c0b574579299b5480f5867fb32989451468a28f3f402ec48787"
 
-SRC_URI = "git://github.com/xbmc/xbmc.git;protocol=https;branch=master \
-           https://archive.apache.org/dist/groovy/${PV_groovy}/distribution/apache-groovy-binary-${PV_groovy}.zip;name=groovy \
-           https://dlcdn.apache.org/commons/lang/binaries/commons-lang3-${PV_commons-lang3}-bin.tar.gz;name=commons-lang \
-           https://dlcdn.apache.org/commons/text/binaries/commons-text-${PV_commons-text}-bin.tar.gz;name=commons-text \
+SRC_URI = "git://github.com/xbmc/xbmc.git;protocol=https;branch=Piers \
            https://mirrors.kodi.tv/build-deps/sources/libdvdcss-1.5.0.tar.bz2;name=libdvdcss;downloadfilename=libdvdcss.tar.bz2;unpack=0 \
            https://mirrors.kodi.tv/build-deps/sources/libdvdread-7.0.1.tar.bz2;name=libdvdread;downloadfilename=libdvdread.tar.bz2;unpack=0 \
            https://mirrors.kodi.tv/build-deps/sources/libdvdnav-7.0.0.tar.bz2;name=libdvdnav;downloadfilename=libdvdnav.tar.bz2;unpack=0 \
@@ -142,11 +134,6 @@ SRC_URI = "git://github.com/xbmc/xbmc.git;protocol=https;branch=master \
            file://kodi-stb-runtime \
            "
 
-# OpenDroid selects the writable Kodi profile in kodi-stb-runtime:
-# /media/hdd/.kodi only when /media/hdd is a real writable mount, otherwise
-# /home/root/.kodi. Do not let the generic STB core patch override that choice.
-SRC_URI:remove:opendroid = "file://0052-stb-force-profile-on-media-hdd.patch"
-
 SRC_URI:append:aarch64 = " file://widevine-aarch64-atomic.S"
 
 # All supported HiSilicon machine configurations use an SOC_FAMILY beginning
@@ -169,6 +156,7 @@ DREAM_DM9X0_STB = "${@'1' if d.getVar('MACHINE') in ('dm900', 'dm920') and d.get
 DREAM_MIPSEL_STB = "${@'1' if d.getVar('MACHINE') in ('dm7080', 'dm820') and d.getVar('TARGET_ARCH') == 'mipsel' else '0'}"
 
 SRC_URI:append = "${@' file://kodi-hisi-wrapper file://kodi-hisi-appliance.xml file://0051-hisi-alsa-fast-sink-switch.patch' if d.getVar('HISI_STB') == '1' else ''}"
+SRC_URI:append = "${@' file://kodi-hisi-reader' if d.getVar('HISI_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://kodi-bcm-wrapper' if d.getVar('BCM_DVB_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://kodi-dream-aml-wrapper' if d.getVar('DREAM_AMLOGIC_STB') == '1' else ''}"
 # The old Vu+ MIPSel PCM requires Kodi's immediate explicit start.  Applying
@@ -187,8 +175,8 @@ SRC_URI:append = "${@' file://0050-hisi-cv200-force-runtime-gles2.patch' if d.ge
 SRC_URI:append = "${@' file://0034-v3d-nxpl-proc-video-modes.patch' if d.getVar('V3DNXPL_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://0045-v3d-nxpl-gui-above-video.patch' if d.getVar('V3DNXPL_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://0046-v3d-nxpl-stable-gui-surface.patch' if d.getVar('V3DNXPL_STB') == '1' else ''}"
-SRC_URI:append = "${@' file://0035-dreambox-dm9x0-gles-init.patch file://0036-dreambox-dm9x0-alsa-nonblocking-open.patch file://0037-dreambox-cap-hdmi-mode.patch' if d.getVar('DREAM_BCM_STB') == '1' else ''}"
-SRC_URI:append = "${@' file://patch-dm9x0-vc5-query.py' if d.getVar('DREAM_DM9X0_STB') == '1' else ''}"
+SRC_URI:append = "${@' file://0035-dreambox-dm9x0-gles-init.patch file://0037-dreambox-cap-hdmi-mode.patch' if d.getVar('DREAM_BCM_STB') == '1' else ''}"
+SRC_URI:append = "${@' file://0036-dreambox-dm9x0-alsa-nonblocking-open.patch file://patch-dm9x0-vc5-query.py' if d.getVar('DREAM_DM9X0_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://0038-vuplus-mips-libvupl-egl.patch' if d.getVar('VUPLUS_MIPSEL_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://0044-vuplus-mips-refresh-only-mode-switch.patch' if d.getVar('VUPLUS_MIPSEL_STB') == '1' else ''}"
 SRC_URI:append = "${@' file://kodi-vuplus-duo4k-advancedsettings.xml' if d.getVar('VUPLUS_DUO4K_LOCALE_FALLBACK') == '1' else ''}"
@@ -197,6 +185,16 @@ SRC_URI:append = "${@' file://0042-dreambox-mips-refresh-only-mode-switch.patch'
 SRC_URI:append = "${@' file://0043-dreambox-mips-alsa-nonblocking-sink-switch.patch' if d.getVar('DREAM_MIPSEL_STB') == '1' else ''}"
 SRC_URI:append = " file://0049-dream-amlogic-audio-stream-state.patch"
 SRC_URI:append = "${@' file://0041-amlogic-meson64-native-codec.patch file://0048-dream-amlogic-hdmi-modes.patch file://amlogic/AMLCodec.cpp file://amlogic/AMLCodec.h file://amlogic/DVDVideoCodecAmlogic.cpp file://amlogic/DVDVideoCodecAmlogic.h file://amlogic/RendererAML.cpp file://amlogic/RendererAML.h file://amlogic/AMLUtils.cpp file://amlogic/AMLUtils.h' if d.getVar('DREAM_AMLOGIC_STB') == '1' else ''}"
+SRC_URI:append = " file://0056-stb-hardware-audio-sink.patch file://0058-stb-wait-for-proc-mode-ack.patch file://0060-stb-audio-media-timestamps.patch"
+SRC_URI:append = " file://0061-stb-verbose-diagnostics.patch"
+SRC_URI:append = " file://0062-stb-h264-preserve-annexb-framing.patch"
+SRC_URI:append = "${@' file://0063-stb-bcm-h264-decode-ahead.patch' if d.getVar('BCM_DVB_STB') == '1' else ''}"
+SRC_URI:append = " file://0064-stb-hardware-process-info.patch"
+SRC_URI:append = " file://0065-stb-respect-enigma2-cec-disabled.patch"
+SRC_URI:append = " file://0067-nfs-link-capability-check.patch"
+SRC_URI:append = "${@' file://0066-stb-hisi-serialize-codec-replacement.patch' if d.getVar('HISI_STB') == '1' else ''}"
+SRC_URI:append = "${@' file://0059-hisi-match-desktop-hdmi-mode.patch' if d.getVar('HISI_STB') == '1' else ''}"
+SRC_URI:append = " file://0057-stb-cec-handover-defaults.patch"
 
 ACCEL ?= ""
 ACCEL:x86 = "vaapi vdpau"
@@ -272,7 +270,6 @@ EXTRA_OECMAKE = " \
     ${KODI_DISABLE_INTERNAL_LIBRARIES} \
     -DAPP_RENDER_SYSTEM=${APPRENDERSYSTEM} \
     \
-    -DJava_JAVA_EXECUTABLE=/usr/bin/java \
     -DCLANG_TIDY_EXECUTABLE=${STAGING_BINDIR_NATIVE}/clang-tidy \
     -DCLANG_FORMAT_EXECUTABLE=${STAGING_BINDIR_NATIVE}/clang-format \
     \
@@ -280,6 +277,8 @@ EXTRA_OECMAKE = " \
     -DWITH_JSONSCHEMABUILDER=${STAGING_BINDIR_NATIVE}/JsonSchemaBuilder \
     \
     -DENABLE_STATIC_LIBS=FALSE \
+    -DENABLE_INTERNAL_SWIG=OFF \
+    -DSWIG_EXECUTABLE=${STAGING_BINDIR_NATIVE}/swig \
     -DCMAKE_NM=${STAGING_BINDIR_NATIVE}/${TARGET_SYS}/${RUNTIME_NM} \
     \
     -DFFMPEG_PATH=${RECIPE_SYSROOT}${prefix} \
@@ -293,9 +292,6 @@ EXTRA_OECMAKE = " \
     -DENABLE_DVDCSS=OFF \
     -DENABLE_DEBUGFISSION=OFF \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-    -Dgroovy_SOURCE_DIR=${UNPACKDIR}/groovy-${PV_groovy} \
-    -Dapache-commons-lang_SOURCE_DIR=${UNPACKDIR}/commons-lang3-${PV_commons-lang3} \
-    -Dapache-commons-text_SOURCE_DIR=${UNPACKDIR}/commons-text-${PV_commons-text} \
     -DLIBDVDNAV_URL=${UNPACKDIR}/libdvdnav.tar.bz2 \
     -DLIBDVDREAD_URL=${UNPACKDIR}/libdvdread.tar.bz2 \
     -DLIBDVDCSS_URL=${UNPACKDIR}/libdvdcss.tar.bz2 \
@@ -369,6 +365,7 @@ do_install:append() {
     elif [ "${HISI_STB}" = "1" ]; then
         mv ${D}${bindir}/kodi ${D}${bindir}/kodi.real
         install -m 0755 ${UNPACKDIR}/kodi-hisi-wrapper ${D}${bindir}/kodi
+        install -m 0755 ${UNPACKDIR}/kodi-hisi-reader ${D}${libdir}/kodi/kodi-hisi-reader
         install -d ${D}${datadir}/kodi/system/settings
         install -m 0644 ${UNPACKDIR}/kodi-hisi-appliance.xml \
             ${D}${datadir}/kodi/system/settings/appliance.xml

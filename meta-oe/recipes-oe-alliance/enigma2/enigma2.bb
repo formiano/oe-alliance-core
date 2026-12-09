@@ -22,12 +22,13 @@ DEPENDS = " \
     swig-native \
     tuxtxt-enigma2 \
     ${@bb.utils.contains("DISTRO_NAME", "openspa", "uchardet" , "", d)} \
-    ${@bb.utils.contains_any("DISTRO_NAME", "openatv openspa", "ffmpeg" , "", d)} \
+    ${@bb.utils.contains_any("DISTRO_NAME", "openatv openspa", "ffmpeg harfbuzz" , "", d)} \
     ${@bb.utils.contains("MACHINE_FEATURES", "hiaccel", "dinobot-libs-${MACHINE}" , "", d)} \
     ${@bb.utils.contains("MACHINE_FEATURES", "alsamixer", "ffmpeg" , "", d)} \
     ${@bb.utils.contains("MACHINE_FEATURES", "e2egl", "virtual/egl virtual/libgles2" , "", d)} \
     ${@bb.utils.contains("MACHINE_FEATURES", "e2egl", bb.utils.contains_any("MACHINE", "vuduo2 vusolo2 vusolose", "libvupl" , "", d), "", d)} \
     "
+DEPENDS:append:gtmedia-combo = " alsa-lib"
 
 RDEPENDS:${PN} = " \
     alsa-conf \
@@ -50,6 +51,7 @@ RDEPENDS:${PN} = " \
     oe-alliance-branding \
     ${@bb.utils.contains("MACHINE_FEATURES", "smallflash", "", "${NORMAL_IMAGE_DEPEND}", d)} \
 "
+RDEPENDS:${PN}:append:gtmedia-combo = " gtx-dreamaudiod gtx-transcode gtx-hdmimode"
 
 NORMAL_IMAGE_DEPEND = "\
     ${E2DEFAULTSKIN} \
@@ -101,6 +103,9 @@ PYTHON_RDEPS = " \
     python3-six \
     python3-treq \
 "
+
+# OpenATV imports twisted.internet.ssl through Tools/Downloader during startup.
+PYTHON_RDEPS:append:openatv = " python3-pyopenssl"
 
 GST_BASE_RDEPS = "\
     gstreamer1.0-plugins-base-alsa \
@@ -186,7 +191,7 @@ DESCRIPTION:append:enigma2-plugin-systemplugins-networkwizard = "provides easy s
 # Note that these tools lack recipes
 RDEPENDS:enigma2-plugin-extensions-dvdburn = "dvd+rw-tools dvdauthor mjpegtools genisoimage replex"
 RRECOMMENDS:enigma2-plugin-extensions-dvdburn = "kernel-module-sg"
-RRECOMMENDS:enigma2-plugin-extensions-dvdplayer = "kernel-module-cdrom kernel-module-sr-mod"
+RRECOMMENDS:enigma2-plugin-extensions-dvdplayer = "kernel-module-cdrom kernel-module-sr-mod kernel-module-isofs kernel-module-udf"
 RDEPENDS:enigma2-plugin-systemplugins-hotplug = "${@bb.utils.contains("DISTRO_FEATURES", "e2hotplug", "" , "hotplug-e2-helper", d)}"
 DESCRIPTION:enigma2-plugin-font-wqy-microhei = "Font wqy-microhei add support for China EPG"
 SUMMARY:enigma2-plugin-extensions-streamlinkwrapper = "Enables support for streamlink url scheme in bouquet list."
@@ -196,25 +201,35 @@ RDEPENDS:enigma2-plugin-extensions-ytdlwrapper = "python3-youtube-dl"
 SUMMARY:enigma2-plugin-extensions-ytdlpwrapper = "Enables support for YT-DLP url scheme in bouquet list."
 RDEPENDS:enigma2-plugin-extensions-ytdlpwrapper = "python3-yt-dlp"
 RDEPENDS:enigma2-plugin-extensions-filecommander = "python3-puremagic"
+RDEPENDS:enigma2-plugin-extensions-quadpip:append:gtmedia-combo = " gtx-mosaic"
 
 RREPLACES:enigma2-plugin-systemplugins-lcnscanner:openatv = "enigma2-plugin-systemplugins-terrestrialscan"
 RCONFLICTS:enigma2-plugin-systemplugins-lcnscanner:openatv = "enigma2-plugin-systemplugins-terrestrialscan"
+
+# OpenATV's QuadPip is split from Enigma2 under Extensions, not SystemPlugins.
+RPROVIDES:enigma2-plugin-extensions-quadpip:openatv = "enigma2-plugin-systemplugins-quadpip"
+RREPLACES:enigma2-plugin-extensions-quadpip:openatv = "enigma2-plugin-systemplugins-quadpip"
+RCONFLICTS:enigma2-plugin-extensions-quadpip:openatv = "enigma2-plugin-systemplugins-quadpip"
+
 RPROVIDES:${PN}:openatv += " \
     enigma2-plugin-systemplugins-wirelesslan \
     enigma2-plugin-systemplugins-networkwizard \
     enigma2-plugin-systemplugins-networkbrowser \
+    enigma2-plugin-systemplugins-softwaremanager \
 "
 
 RREPLACES:${PN}:openatv += " \
     enigma2-plugin-systemplugins-wirelesslan \
     enigma2-plugin-systemplugins-networkwizard \
     enigma2-plugin-systemplugins-networkbrowser \
+    enigma2-plugin-systemplugins-softwaremanager \
 "
 
 RCONFLICTS:${PN}:openatv += " \
     enigma2-plugin-systemplugins-wirelesslan \
     enigma2-plugin-systemplugins-networkwizard \
     enigma2-plugin-systemplugins-networkbrowser \
+    enigma2-plugin-systemplugins-softwaremanager \
 "
 
 
@@ -301,8 +316,11 @@ EXTRA_OECONF = " \
     ${@bb.utils.contains("MACHINE_FEATURES", "hiaccel", "--with-libhiaccel" , "", d)} \
     ${@bb.utils.contains("MACHINE_FEATURES", "e2egl", "--with-egl" , "", d)} \
     "
+EXTRA_OECONF:append:gtmedia-combo = " --with-amlogic --with-alsa"
 
 CPPFLAGS += "-Wno-error=format-security"
+CPPFLAGS:append:gtmedia-combo = " -DGTX_DVB_AV -idirafter ${STAGING_KERNEL_DIR}/common_drivers/include/uapi/amlogic"
+do_compile[depends] += "${@bb.utils.contains_any('MACHINE', 'gtcombo gtxcombo', 'virtual/kernel:do_shared_workdir', '', d)}"
 LDFLAGS:prepend = "${@bb.utils.contains('GST_VERSION', '1.0', ' -lxml2 ', '', d)}"
 # Swig generated 200k enigma.py file has no purpose for end users
 FILES:${PN}-dbg += "\

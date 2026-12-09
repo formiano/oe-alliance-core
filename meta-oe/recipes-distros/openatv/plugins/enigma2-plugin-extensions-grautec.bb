@@ -2,7 +2,6 @@ SUMMARY = "drivers for grautec oleed display for dreambox"
 MAINTAINER = "grautec"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 PACKAGE_ARCH = "${MACHINEBUILD}"
 
 require conf/license/license-gplv2.inc
@@ -11,7 +10,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "1.0+git"
 PKGV = "1.0+git${GITPKGV}"
-VER = "1.0"
 PR = "r0"
 
 INHIBIT_PACKAGE_STRIP = "1"

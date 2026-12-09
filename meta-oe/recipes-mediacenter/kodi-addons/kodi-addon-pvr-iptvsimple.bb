@@ -1,6 +1,7 @@
 SUMMARY = "Kodi Media Center PVR plugins"
 
 PKGV = "${PV}"
+PR = "r2"
 
 KODIADDONPLUGIN = "iptvsimple"
 

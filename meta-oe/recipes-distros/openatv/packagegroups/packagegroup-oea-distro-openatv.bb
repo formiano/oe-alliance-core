@@ -4,32 +4,45 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
                     file://${COREBASE}/meta/COPYING.MIT;md5=3da9cfbcb788c80a0384361b4de20420"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
+PR = "r3"
 
 inherit packagegroup
 
 ALLOW_EMPTY:${PN} = "1"
 
-RDEPENDS:${PN} = "\
-    ${@bb.utils.contains("MACHINE_FEATURES", "smallflash", "", "packagegroup-oea-network-server", d)} \
+OPENATV_COMMON = "\
     openatv-version-info \
     openatv-bootlogo \
-    openatv-spinner \
     enigma-info \
-    enigma2-dhcp-wait \
+    chrony \
+    enigma2-skindefault \
+    socketdaemon \
+    e2-route-metric \
+    enigma2-plugin-systemplugins-hotplug \
+    "
+
+OPENATV_SMALLBOX = "\
+    enigma2-plugin-skins-umbra \
+    ${@bb.utils.contains('MACHINE_FEATURES', 'dvd', 'enigma2-plugin-extensions-dvdplayer', '', d)} \
+    "
+
+OPENATV_STANDARD = "\
+    packagegroup-oea-network-server \
     oe-alliance-picon-feed \
     fstrim-cron \
-    chrony \
     dosfstools \
     hdparm \
     smartmontools \
-    enigma2-skindefault \
-    socketdaemon \
     coreutils-stdbuf \
-    e2-route-metric \
-    enigma2-plugin-systemplugins-hotplug \
-    enigma2-plugin-systemplugins-softwaremanager \
     enigma2-plugin-extensions-piconbrowser \
-    ${@bb.utils.contains("MACHINE_FEATURES", "smallflash", "", "${OPENATV_EXTENDED}", d)} \
+    enigma2-plugin-extensions-crashreporter \
+    recoverymanager \
+    ${OPENATV_EXTENDED} \
+    "
+
+RDEPENDS:${PN} = "\
+    ${OPENATV_COMMON} \
+    ${@d.getVar('OPENATV_SMALLBOX') if bb.utils.contains('MACHINE_FEATURES', 'smallflash', True, False, d) else d.getVar('OPENATV_STANDARD')} \
     "
 
 OPENATV_EXTENDED = "\
@@ -63,8 +76,11 @@ RRECOMMENDS:${PN}:append:bre2ze4k = " enigma2-plugin-systemplugins-satipclient"
 RRECOMMENDS:${PN}:append:bre2ze = " enigma2-plugin-systemplugins-satipclient"
 RRECOMMENDS:${PN}:append:dm900 = " enigma2-plugin-systemplugins-fsblupdater"
 RRECOMMENDS:${PN}:append:dm920 = " enigma2-plugin-systemplugins-fsblupdater"
-RRECOMMENDS:${PN}:append:dreamone = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup"
-RRECOMMENDS:${PN}:append:dreamtwo = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup"
+RRECOMMENDS:${PN}:append:dreamone = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup enigma2-plugin-extensions-quadpip"
+RRECOMMENDS:${PN}:append:dreamtwo = " enigma2-plugin-systemplugins-amlfrq enigma2-plugin-systemplugins-bluetoothsetup enigma2-plugin-extensions-quadpip"
+RRECOMMENDS:${PN}:append:dm7080 = " enigma2-plugin-systemplugins-bluetoothsetup"
+RRECOMMENDS:${PN}:append:dm900 = " enigma2-plugin-systemplugins-bluetoothsetup"
+RRECOMMENDS:${PN}:append:dm920 = " enigma2-plugin-systemplugins-bluetoothsetup"
 RRECOMMENDS:${PN}:append:osmio4k = " enigma2-plugin-systemplugins-satipclient enigma2-plugin-extensions-simpleumount"
 RRECOMMENDS:${PN}:append:osmio4kplus = " enigma2-plugin-systemplugins-satipclient enigma2-plugin-extensions-simpleumount"
 RRECOMMENDS:${PN}:append:osmini4k = " enigma2-plugin-systemplugins-satipclient enigma2-plugin-extensions-simpleumount"

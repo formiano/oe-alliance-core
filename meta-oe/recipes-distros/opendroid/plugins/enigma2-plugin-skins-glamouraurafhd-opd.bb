@@ -2,7 +2,6 @@ SUMMARY = "Glamour Aura Sky skin for new generation STBs with OpenDroid/OE-A bas
 MAINTAINER = "MCelliotG"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 
@@ -13,7 +12,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "1.1+git"
 PKGV = "1.1+git${GITPKGV}"
-VER = "1.1"
 PR = "r1"
 
 RRECOMMENDS:${PN} = "enigma2-plugin-extensions-oaweather enigma2-plugin-extensions-bitrate"

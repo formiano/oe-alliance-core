@@ -2,7 +2,6 @@ SUMMARY = "Enigma2 Skin Metrix HD"
 MAINTAINER = "http://open-store.net "
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 require conf/python/python3-compileall.inc
@@ -16,7 +15,6 @@ SRCREV = "${AUTOREV}"
 PV = "2.1+git"
 PKGV = "2.1+git${GITPKGV}"
 
-VER = "2.1"
 PR = "r0"
 
 PACKAGES += " \

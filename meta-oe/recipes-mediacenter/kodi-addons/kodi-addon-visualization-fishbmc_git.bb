@@ -1,4 +1,6 @@
 require kodi-addon-visualization.inc
 
 KODIADDONPLUGIN = "fishbmc"
-SRCREV = "760ce046a2cbc85a8b5a46ce2c9afb988b1126b1"
+SRCREV = "b48a1740e7d638d6c4f4e3fc6e613ffea32689a4"
+PV = "22.1.2+gitr"
+PR = "r1"

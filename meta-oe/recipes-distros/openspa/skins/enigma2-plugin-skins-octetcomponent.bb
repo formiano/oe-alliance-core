@@ -2,7 +2,6 @@ SUMMARY = "Components OctEtSkins"
 MAINTAINER = "norhap"
 SECTION = "base"
 PRIORITY = "required"
-LICENSE = "LicenseRef-proprietary"
 
 require conf/license/license-gplv2.inc
 require conf/python/python3-compileall.inc
@@ -11,7 +10,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "1.0+git"
 PKGV = "1.0+git${GITPKGV}"
-VER = "1.0"
 PR = "r1"
 
 SRC_URI = "git://github.com/openspa/OctEtSkins-components.git;protocol=https;branch=master"

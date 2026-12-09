@@ -1,24 +1,22 @@
 SUMMARY = "Native framebuffer first-boot wizard for OE-Alliance SmallBox receivers"
 DESCRIPTION = "Creates either a USB /usr FlashExpander or a Chkroot Multiboot rootfs, exact 512 MiB swap, wired networking and a complete Enigma2 installation before Enigma2 starts."
 HOMEPAGE = "https://github.com/oe-alliance/SmallBoxWizard"
-LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://LICENSE;md5=a067a4afd955d5a9dd14fbc7bc14e4b4"
+LICENSE = "GPL-3.0-only"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=1ebbd3e34237af26da5dc08a4e440464"
 
 COMPATIBLE_MACHINE = "${@'.*' if d.getVar('DISTRO') == 'openatv' else '^$'}"
 
-inherit gitpkgv update-rc.d
+inherit gittag
 
 SRCREV = "${AUTOREV}"
-PV = "0.2.0+git"
-PKGV = "0.2.0+git${GITPKGV}"
+PV = "git"
+PKGV = "${GITPKGVTAG}"
 
 SRC_URI = " \
-    git://github.com/oe-alliance/SmallBoxWizard.git;protocol=https;branch=main \
+    gitsm://github.com/oe-alliance/SmallBoxWizard.git;protocol=https;branch=main \
     file://smallbox-wizard.init \
+    file://smallbox-wizard-launcher \
 "
-
-INITSCRIPT_NAME = "smallbox-wizard"
-INITSCRIPT_PARAMS = "start 99 3 ."
 
 # FLASHSIZE is an image budget on several old receivers, not necessarily the
 # physical NAND size. Only machines explicitly marked Chkroot-only suppress
@@ -34,27 +32,23 @@ SMALLBOX_WIZARD_MAXIMUM_SLOTS ?= "4"
 RDEPENDS:${PN} = " \
     chrony \
     chronyc \
+    coreutils-truefalse \
     e2fsprogs-mke2fs \
     init-ifupdown \
     oe-alliance-feeds-configs \
     opkg \
+    udev-extraconf \
     util-linux-blkid \
     util-linux-mkswap \
     util-linux-sfdisk \
     ${@'dosfstools ofgwrite unzip wget' if d.getVar('SMALLBOX_CHKROOT_ENABLED') == '1' else ''} \
 "
 
-do_compile() {
-    oe_runmake \
-        'CC=${CC}' \
-        'CPPFLAGS=${CPPFLAGS} -I${S}/include' \
-        'CFLAGS=${CFLAGS}' \
-        'LDFLAGS=${LDFLAGS}'
-}
-
 do_install() {
     install -d ${D}${sbindir} ${D}${sysconfdir}/init.d ${D}${sysconfdir}
     install -m 0755 ${S}/smallbox-wizard ${D}${sbindir}/smallbox-wizard
+    install -m 0755 ${UNPACKDIR}/smallbox-wizard-launcher \
+        ${D}${sbindir}/smallbox-wizard-launcher
     install -m 0755 ${UNPACKDIR}/smallbox-wizard.init \
         ${D}${sysconfdir}/init.d/smallbox-wizard
     printf '%s\n' \

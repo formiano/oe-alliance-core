@@ -1,7 +1,6 @@
 SUMMARY = "SpecialJump - Fast manual skipping of commercials, and more..."
 MAINTAINER = "www.opena.tv Fischreiher"
 SECTION = "base"
-LICENSE = "LicenseRef-proprietary"
 DEPENDS = "python3-six-native"
 require conf/license/license-gplv2.inc
 require conf/python/python3-compileall.inc
@@ -10,7 +9,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "0.0+git"
 PKGV = "0.0+git${GITPKGV}"
-VER = "0.0"
 PR = "r0"
 
 SRC_URI = "git://github.com/openatv/SpecialJump.git;branch=python3;protocol=https"

@@ -9,7 +9,7 @@ COMPATIBLE_MACHINE = "^(vuduo4klite)$"
 
 inherit kernel machine_kernel_pr kernel-fixups
 
-MACHINE_KERNEL_PR = "r13"
+MACHINE_KERNEL_PR = "r22"
 
 SRC_DATE = "20250410"
 
@@ -23,6 +23,7 @@ SRC_URI += "https://source.mynonpublic.com/vuplus.de/linux/vuplus-linux-${PV}-${
     file://initramfs-subdirboot.cpio.gz;unpack=0 \
     file://vufindkerneldevice.py \
     file://0002-linux_dvb-core.patch \
+    file://0002-linux_dvb_adapter.patch \
     file://0002-bcmgenet-recovery-fix.patch \
     file://0002-linux_4_1_1_9_dvbs2x.patch \
     file://0002-linux_rpmb_not_alloc.patch \
@@ -30,6 +31,9 @@ SRC_URI += "https://source.mynonpublic.com/vuplus.de/linux/vuplus-linux-${PV}-${
     file://0003-Add-support-for-dvb-usb-stick-Hauppauge-WinTV-soloHD.patch \
     file://0004-af9035-add-USB-ID-07ca-0337-AVerMedia-HD-Volar-A867.patch \
     file://0005-Add-support-for-EVOLVEO-XtraTV-stick.patch \
+    ${KERNEL_PATCH_BRCM_AHCI_BUS_CTRL_41} \
+    ${KERNEL_PATCH_BRCM_AHCI_PHY_RESET_41} \
+    ${KERNEL_PATCH_ATA_CRUCIAL_BX_LPM_41} \
     ${KERNEL_PATCH_DVB_DIB8000} \
     ${KERNEL_PATCH_DVB_DIB0700} \
     ${KERNEL_PATCH_DVB_HAMA} \
@@ -43,6 +47,7 @@ SRC_URI += "https://source.mynonpublic.com/vuplus.de/linux/vuplus-linux-${PV}-${
     ${KERNEL_PATCH_DVB_MN88472_TYPO} \
     ${KERNEL_PATCH_DVB_MN88472_FINAL} \
     ${KERNEL_PATCH_DVB_WINTV_DUALHD} \
+    ${KERNEL_PATCHES_DVB_SI2168_D60} \
     ${KERNEL_PATCH_DVB_USB_A867} \
     ${KERNEL_PATCH_TBS_USB_41} \
     ${KERNEL_PATCH_TBS_USB_ENUM} \
@@ -51,6 +56,7 @@ SRC_URI += "https://source.mynonpublic.com/vuplus.de/linux/vuplus-linux-${PV}-${
     file://add-partition-specific-uevent-callbacks-for-partition-info.patch \
     ${KERNEL_PATCH_BINUTILS241_V2} \
     ${KERNEL_PATCH_WIFI_EXTAUTH_41} \
+    ${KERNEL_PATCH_WIFI_RT2800_MFP_41} \
 "
 
 S = "${UNPACKDIR}/linux-${PV}"

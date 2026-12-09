@@ -1,8 +1,8 @@
 require gigablue-platform-util.inc
 
-SRCDATE = "20200723.r1"
+SRCDATE = "20261105.r0"
 
 KV = "4.1.20"
 
-SRC_URI[md5sum] = "ac53b8716adb3e7700fbc41e6a19fbf9"
-SRC_URI[sha256sum] = "ce6fea0ae6231bf322d23214e180109dea078c7c3fe785b9d97744ee99ee74f4"
+SRC_URI[md5sum] = "7fdea76f2d8e1baf6465d995781942ae"
+SRC_URI[sha256sum] = "ff32a2f5c8a1436786e2401ba1722aa4522d42ad490f93c048a41cce74224cfa"

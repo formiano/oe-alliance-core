@@ -6,7 +6,7 @@ LIC_FILES_CHKSUM = "file://README.md;md5=1a805122b9d7a745997090ae83a2a4de"
 
 inherit gitpkgv module
 
-PR = "r1"
+PR = "r2"
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
@@ -14,6 +14,10 @@ SRCREV = "${AUTOREV}"
 PV = "5.11.2.3+git"
 PKGV = "5.11.2.3+git${GITPKGV}"
 SRC_URI = "git://github.com/oe-alliance-drivers/rtl8192eu.git;protocol=https;branch=master;destsuffix=s"
+
+# GTX vendor kernel compatibility.
+SRC_URI:append:gtmedia-combo = " file://0001-rtl8192eu-gtx-cfg80211-backport.patch file://0002-rtl8192eu-import-vfs-namespace.patch"
+PR:append:gtmedia-combo = ".gtx1"
 
 S = "${UNPACKDIR}/s"
 

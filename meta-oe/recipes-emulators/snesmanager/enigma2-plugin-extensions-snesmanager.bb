@@ -1,7 +1,6 @@
 SUMMARY = "SNES Game Manager"
 MAINTAINER = "open alliance"
 SECTION = "base"
-LICENSE = "LicenseRef-proprietary"
 inherit allarch
 
 RDEPENDS:${PN} += "directfb libsdl snes9x-sdl snes-init"
@@ -12,7 +11,6 @@ inherit gitpkgv
 SRCREV = "${AUTOREV}"
 PV = "0.1+git"
 PKGV = "0.1+git${GITPKGV}"
-VER = "0.1"
 
 SRC_URI = "git://github.com/emulatorE2/snes_manager.git;protocol=https;branch=master"
 

@@ -62,6 +62,8 @@ RDEPENDS:${PN} = "\
     enigma2-plugin-extensions-planerfs \
     enigma2-plugin-extensions-ppanel \
     enigma2-plugin-extensions-remotechannelstreamconverter \
+    ${@bb.utils.contains("MACHINE_FEATURES", "retrogaming", d.getVar("RETROGAMING_FEED_PACKAGES"), "", d) if d.getVar('DISTRO') == 'openatv' else ''} \
+    ${@bb.utils.contains("MACHINE_FEATURES", "retrogaming-highperformance", d.getVar("RETROGAMING_HIGH_PERFORMANCE_FEED_PACKAGES"), "", d) if d.getVar('DISTRO') == 'openatv' else ''} \
     enigma2-plugin-extensions-serienrecorder \
     enigma2-plugin-extensions-setpicon \
     enigma2-plugin-extensions-shootyourscreen \
@@ -87,6 +89,7 @@ RDEPENDS:${PN} = "\
     enigma2-plugin-systemplugins-channelsimporter \
     enigma2-plugin-systemplugins-hrtunerproxy \
     enigma2-plugin-systemplugins-misplslcnscan \
+    enigma2-plugin-systemplugins-newvirtualkeyboard \
     enigma2-plugin-systemplugins-radiotimesemulator \
     enigma2-plugin-systemplugins-satipclient \
     enigma2-plugin-systemplugins-satscanlcn \
@@ -115,15 +118,18 @@ RDEPENDS:${PN} = "\
     chrpath \
     ctorrent \
     cups \
+    curl-impersonate \
     davfs2 \
     cdtextinfo \
     dabstreamer \
     djmount \
+    dmxcsa \
     dosfstools \
     dvb-apps \
     dvblast \
     dvbsnoop \
     dvdfs \
+    ${@bb.utils.contains_any("MACHINEBUILD", "dreamone dreamtwo", "dreambox-bootmenu", "", d)} \
     edid-decode \
     eti-tools \
     extundelete \
@@ -184,6 +190,7 @@ RDEPENDS:${PN} = "\
     python3-attrs \
     python3-aws-iot-device-sdk-python \
     python3-cattrs \
+    python3-curl-cffi \
     python3-autobahn \
     python3-bluetool \
     python3-circuits \
@@ -200,6 +207,8 @@ RDEPENDS:${PN} = "\
     python3-pexpect \
     python3-psutil \
     python3-pyasn1-modules \
+    python3-pyte \
+    python3-qrcode \
     python3-requests \
     python3-requests-cache \
     python3-service-identity \
@@ -250,7 +259,45 @@ RDEPENDS:${PN} = "\
     zerotier \
     "
 
-WIREGUARD_MODULE = "${@bb.utils.contains_any("MACHINE", "osmini4k osmio4k osmio4kplus u5pvr", "", "wireguard-module", d)}"
+WIREGUARD_MODULE = "${@bb.utils.contains_any("MACHINE", "gtcombo gtxcombo osmini4k osmio4k osmio4kplus u5pvr", "", "wireguard-module", d)}"
+
+# Normal feed packages, independent of STATIC_FEED; OpenATV rollout is gated above.
+RETROGAMING_FEED_PACKAGES = "\
+    enigma2-plugin-extensions-retrogaming \
+    libretro-2048 \
+    libretro-snes9x \
+    libretro-snes9x2010 \
+    libretro-supafaust \
+    libretro-fceumm \
+    libretro-nestopia \
+    libretro-gambatte \
+    libretro-mgba \
+    libretro-stella2014 \
+    libretro-gearsystem \
+    libretro-clownmdemu \
+    libretro-genesis-plus-gx \
+    libretro-picodrive \
+    libretro-beetle-pce-fast \
+    libretro-fbneo \
+    libretro-mame2003-plus \
+    libretro-pcsx-rearmed \
+    libretro-dosbox-pure \
+    libretro-scummvm \
+    libretro-puae \
+    libretro-vice-x64 \
+    libretro-prboom \
+    libretro-mrboom \
+    libretro-mupen64plus-next \
+    libretro-ppsspp \
+    ${@bb.utils.contains_any("MACHINE_FEATURES", "retrogaming-hisi4k retrogaming-highperformance", "libretro-flycast", "", d)} \
+    "
+
+RETROGAMING_HIGH_PERFORMANCE_FEED_PACKAGES = "\
+    dolphin-standalone \
+    libretro-mupen64plus-next-gles3 \
+    libretro-virtualjaguar \
+    ppsspp-standalone \
+    "
 
 STATIC_FEED_BUILD = "\
     ${@bb.utils.contains("MACHINE_FEATURES", "openhbbtv", "enigma2-plugin-extensions-openhbbtvbrowser", "", d)} \
